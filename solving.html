@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Sprint 20</title>
+<link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23ffffff' stroke='%23000000' stroke-width='8'/%3E%3Ctext x='20' y='62' font-family='Arial Black, sans-serif' font-size='44' font-weight='900' fill='%23000000'%3E%2B%C3%97%3C/text%3E%3Ctext x='22' y='104' font-family='Arial Black, sans-serif' font-size='42' font-weight='900' fill='%230056d2'%3E20%3C/text%3E%3Ccircle cx='94' cy='92' r='22' fill='%2316c60c' stroke='%23000000' stroke-width='5'/%3E%3Cpath d='M83 92 L91 100 L105 84' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link id="appleTouchIcon" rel="apple-touch-icon" href="">
+<style>
+  html, body {
+    min-height: 100vh;
+    margin: 0;
+  }
+  body {
+    background-color: #ffffff;
+    color: #111827;
+    font-family: 'Consolas', 'Courier New', monospace;
+    display: flex;
+    justify-content: center;
+    padding: 20px 20px 48px 20px;
+    box-sizing: border-box;
+    position: relative;
+  }
+  #madeFromBadge {
+    position: fixed;
+    bottom: 12px;
+    left: 16px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #374151;
+    z-index: 10;
+  }
+  .terminal {
+    width: 100%;
+    max-width: 620px;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .header-box {
+    text-align: center;
+  }
+  .black-line { color: #000000; font-weight: bold; } /* Garis pembatas hitam */
+  .blue-title { color: #0056d2; font-weight: bold; font-size: 1.35em; margin: 4px 0; }
+  .cyan { color: #006494; }
+  .yellow { color: #b56500; }
+  .green { color: #0a7e24; }
+  .magenta { color: #9d0280; }
+  .red { color: #d90429; }
+  .gray { color: #374151; }
+  .white { color: #111827; font-weight: bold; }
+
+  .diff-container {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin: 24px 0;
+    flex-wrap: wrap;
+  }
+  .diff-btn {
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 900;
+    padding: 12px 22px;
+    border: 3px solid #000000;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    box-shadow: 0 4px 0 #000000;
+  }
+  .diff-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #000000;
+  }
+  .btn-easy { background: #4cc9f0; color: #071930; }
+  .btn-medium { background: #ffb703; color: #071930; }
+  .btn-hard { background: #fb5607; color: #ffffff; }
+
+  #bigCountdown {
+    font-size: 4.5rem;
+    font-weight: 900;
+    color: #FFB703;
+    text-shadow: 2px 3px 0px #9e6b00, 0 0 12px rgba(255, 183, 3, 0.45);
+    text-align: center;
+    margin: 18px 0;
+    letter-spacing: 3px;
+    min-height: 5.2rem;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #gameBox {
+    display: none;
+    margin-top: 14px;
+  }
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 800;
+    color: #0056d2;
+    margin-bottom: 12px;
+    border-bottom: 2px dashed #000000;
+    padding-bottom: 6px;
+  }
+  #questionDisplay {
+    font-size: 1.65rem;
+    font-weight: 900;
+    color: #111827;
+    background: #f3f4f6;
+    padding: 16px;
+    border-left: 5px solid #000000;
+    margin-bottom: 12px;
+  }
+  #subHint {
+    font-size: 0.92rem;
+    color: #4b5563;
+    margin-top: 6px;
+    font-weight: 700;
+  }
+  .input-line {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+  }
+  input {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid #000000;
+    color: #111827;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: bold;
+    outline: none;
+    flex: 1;
+    margin-left: 8px;
+  }
+  #feedbackMsg {
+    min-height: 1.4em;
+    margin-top: 8px;
+    font-weight: bold;
+  }
+  #resultBox {
+    display: none;
+    margin-top: 16px;
+  }
+  #resultBox div { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<div id="madeFromBadge">Made from Notepad</div>
+
+<div class="terminal">
+  <div class="header-box">
+    <div class="black-line">============================================</div>
+    <div class="blue-title">Math Sprint 20</div>
+    <div id="bestDisplay" class="green"></div>
+    <div class="black-line">============================================</div>
+  </div>
+  <div class="white">HOW TO PLAY:</div>
+  <div class="gray">1. Choose a difficulty: Easy, Medium, or Hard.</div>
+  <div class="gray">2. Wait for the 3, 2, 1, SOLVE countdown, then solve 20 questions.</div>
+  <div class="gray">3. Type your answer and press Enter (Fractions: 5/8 | Multiples: 2, 4, 6, 8, 10).</div>
+  <div class="gray">4. Timer stops once all 20 questions are solved correctly!</div>
+  <div class="black-line">--------------------------------------------</div>
+
+  <div id="menuArea">
+    <div style="text-align:center; margin-top:16px; font-weight:bold; color:#111827;">Select Difficulty to Start:</div>
+    <div class="diff-container">
+      <button class="diff-btn btn-easy" onclick="selectDifficulty('easy')">EASY (+, -, ×)</button>
+      <button class="diff-btn btn-medium" onclick="selectDifficulty('medium')">MEDIUM (÷, Fractions)</button>
+      <button class="diff-btn btn-hard" onclick="selectDifficulty('hard')">HARD (√, x², Multiples)</button>
+    </div>
+  </div>
+
+  <div id="bigCountdown"></div>
+
+  <div id="gameBox">
+    <div class="status-bar">
+      <span id="diffLabel">MODE: EASY</span>
+      <span id="progressLabel">Question: 1 / 20</span>
+    </div>
+    <div id="questionDisplay">
+      <div id="qText"></div>
+      <div id="subHint"></div>
+    </div>
+    <div class="input-line">
+      <span>Answer:</span>
+      <input type="text" id="answerInput" autocomplete="off">
+    </div>
+    <div id="feedbackMsg"></div>
+  </div>
+
+  <div id="resultBox">
+    <div id="resSummary" class="green" style="font-size:1.15em;"></div>
+    <div id="resStats" class="cyan"></div>
+    <div id="resRecord" class="yellow"></div>
+    <div style="margin-top:14px; font-weight:bold; color:#111827;">Press [Enter] to choose difficulty again</div>
+  </div>
+</div>
+
+<script>
+  (function generateEmbeddedAppIcon() {
+    const svgEl = document.getElementById('appFavicon');
+    if (!svgEl) return;
+    const img = new Image();
+    img.onload = function () {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, 256, 256);
+      const pngDataUrl = canvas.toDataURL('image/png');
+      svgEl.type = 'image/png';
+      svgEl.href = pngDataUrl;
+      const touchIcon = document.getElementById('appleTouchIcon');
+      if (touchIcon) touchIcon.href = pngDataUrl;
+    };
+    img.src = svgEl.href;
+  })();
+
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function beep(freq, duration) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration / 1000);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration / 1000);
+  }
+
+  const noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.1, audioCtx.sampleRate);
+  const noiseData = noiseBuffer.getChannelData(0);
+  for (let i = 0; i < noiseData.length; i++) {
+    noiseData[i] = Math.random() * 2 - 1;
+  }
+
+  function playRealTrumpetNote(freq, startTime, duration, volume = 0.25) {
+    const harmonics = new Float32Array([
+      0, 0.85, 1.00, 0.92, 0.78, 0.62, 0.48, 0.34, 0.22, 0.14, 0.09, 0.05, 0.03, 0.015
+    ]);
+    const imag = new Float32Array(harmonics.length);
+    const trumpetWave = audioCtx.createPeriodicWave(harmonics, imag, { disableNormalization: false });
+
+    const osc = audioCtx.createOscillator();
+    osc.setPeriodicWave(trumpetWave);
+
+    osc.frequency.setValueAtTime(freq * 0.975, startTime);
+    osc.frequency.exponentialRampToValueAtTime(freq, startTime + 0.028);
+
+    if (duration > 0.35) {
+      const vibrato = audioCtx.createOscillator();
+      const vibGain = audioCtx.createGain();
+      vibrato.frequency.setValueAtTime(5.2, startTime);
+      vibGain.gain.setValueAtTime(0, startTime);
+      vibGain.gain.linearRampToValueAtTime(freq * 0.006, startTime + 0.22);
+      vibrato.connect(vibGain);
+      vibGain.connect(osc.frequency);
+      vibrato.start(startTime);
+      vibrato.stop(startTime + duration + 0.05);
+    }
+
+    const brassFilter = audioCtx.createBiquadFilter();
+    brassFilter.type = 'lowpass';
+    brassFilter.Q.setValueAtTime(1.8, startTime);
+    brassFilter.frequency.setValueAtTime(freq * 1.5, startTime);
+    brassFilter.frequency.exponentialRampToValueAtTime(Math.min(5500, freq * 9), startTime + 0.04);
+    brassFilter.frequency.exponentialRampToValueAtTime(Math.min(3600, freq * 6), startTime + duration);
+
+    const bellPeak = audioCtx.createBiquadFilter();
+    bellPeak.type = 'peaking';
+    bellPeak.frequency.setValueAtTime(1150, startTime);
+    bellPeak.Q.setValueAtTime(2.0, startTime);
+    bellPeak.gain.setValueAtTime(6.5, startTime);
+
+    const breathSrc = audioCtx.createBufferSource();
+    breathSrc.buffer = noiseBuffer;
+    const breathFilter = audioCtx.createBiquadFilter();
+    breathFilter.type = 'bandpass';
+    breathFilter.frequency.setValueAtTime(freq * 3, startTime);
+    breathFilter.Q.setValueAtTime(3.0, startTime);
+    const breathGain = audioCtx.createGain();
+    breathGain.gain.setValueAtTime(volume * 0.35, startTime);
+    breathGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.035);
+
+    breathSrc.connect(breathFilter);
+    breathFilter.connect(breathGain);
+    breathGain.connect(audioCtx.destination);
+    breathSrc.start(startTime);
+    breathSrc.stop(startTime + 0.04);
+
+    const mainGain = audioCtx.createGain();
+    mainGain.gain.setValueAtTime(0.0001, startTime);
+    mainGain.gain.linearRampToValueAtTime(volume, startTime + 0.025);
+    mainGain.gain.setValueAtTime(volume * 0.92, startTime + Math.max(0.03, duration - 0.035));
+    mainGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    osc.connect(brassFilter);
+    brassFilter.connect(bellPeak);
+    bellPeak.connect(mainGain);
+    mainGain.connect(audioCtx.destination);
+
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.03);
+  }
+
+  function playTrumpetChord(freqs, startTime, duration, volumePerNote = 0.095) {
+    freqs.forEach((f, idx) => {
+      playRealTrumpetNote(f, startTime + idx * 0.003, duration, volumePerNote);
+    });
+  }
+
+  function playVictoryFanfare() {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime + 0.03;
+    const chordCEGC = [261.63, 329.63, 392.00, 523.25];
+    const grid = 0.17;
+
+    playTrumpetChord(chordCEGC, now, grid * 0.85, 0.09);
+    playTrumpetChord(chordCEGC, now + grid * 1, grid * 0.85, 0.095);
+    playTrumpetChord(chordCEGC, now + grid * 2, grid * 0.85, 0.10);
+    playTrumpetChord(chordCEGC, now + grid * 3, grid * 3.0, 0.115);
+  }
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function gcd(a, b) {
+    return b === 0 ? a : gcd(b, a % b);
+  }
+
+  function generateQuestion(diff) {
+    if (diff === 'easy') {
+      const type = randInt(1, 3);
+      if (type === 1) {
+        const a = randInt(5, 50), b = randInt(5, 50);
+        return { text: `${a} + ${b} = ?`, hint: '', check: (v) => Number(v) === a + b };
+      } else if (type === 2) {
+        const a = randInt(15, 70), b = randInt(3, a);
+        return { text: `${a} - ${b} = ?`, hint: '', check: (v) => Number(v) === a - b };
+      } else {
+        const a = randInt(2, 12), b = randInt(2, 12);
+        return { text: `${a} × ${b} = ?`, hint: '', check: (v) => Number(v) === a * b };
+      }
+    }
+
+    if (diff === 'medium') {
+      const type = randInt(1, 3);
+      if (type === 1) {
+        const divisor = randInt(2, 12);
+        const quotient = randInt(2, 15);
+        const dividend = divisor * quotient;
+        return { text: `${dividend} ÷ ${divisor} = ?`, hint: '', check: (v) => Number(v) === quotient };
+      } else if (type === 2) {
+        const den = randInt(3, 12);
+        const n1 = randInt(1, den - 1);
+        const n2 = randInt(1, den - 1);
+        const ansNum = n1 + n2;
+        const g = gcd(ansNum, den);
+        const simpNum = ansNum / g, simpDen = den / g;
+        return {
+          text: `${n1}/${den} + ${n2}/${den} = ?`,
+          hint: 'Format: numerator/denominator (e.g. 5/8 or simplified)',
+          check: (v) => {
+            const clean = v.replace(/\s+/g, '');
+            if (simpDen === 1 && Number(clean) === simpNum) return true;
+            return clean === `${ansNum}/${den}` || clean === `${simpNum}/${simpDen}`;
+          }
+        };
+      } else {
+        const den = randInt(3, 12);
+        const n1 = randInt(2, den);
+        const n2 = randInt(1, n1 - 1);
+        const ansNum = n1 - n2;
+        const g = gcd(ansNum, den);
+        const simpNum = ansNum / g, simpDen = den / g;
+        return {
+          text: `${n1}/${den} - ${n2}/${den} = ?`,
+          hint: 'Format: numerator/denominator (e.g. 3/8 or simplified)',
+          check: (v) => {
+            const clean = v.replace(/\s+/g, '');
+            if (simpDen === 1 && Number(clean) === simpNum) return true;
+            return clean === `${ansNum}/${den}` || clean === `${simpNum}/${simpDen}`;
+          }
+        };
+      }
+    }
+
+    const type = randInt(1, 3);
+    if (type === 1) {
+      const root = randInt(2, 20);
+      const sq = root * root;
+      return { text: `√${sq} = ?`, hint: 'Square root', check: (v) => Number(v) === root };
+    } else if (type === 2) {
+      const base = randInt(2, 20);
+      return { text: `${base}² = ?`, hint: 'Power of 2', check: (v) => Number(v) === base * base };
+    } else {
+      const num = randInt(2, 15);
+      const expected = [1, 2, 3, 4, 5].map(k => num * k);
+      return {
+        text: `First 5 multiples of ${num} = ?`,
+        hint: 'Separate with commas or spaces (e.g. 2, 4, 6, 8, 10)',
+        check: (v) => {
+          const parts = v.split(/[\s,]+/).filter(Boolean).map(Number);
+          if (parts.length !== 5) return false;
+          return parts.every((val, idx) => val === expected[idx]);
+        }
+      };
+    }
+  }
+
+  let currentDiff = 'easy';
+  let questions = [];
+  let qIndex = 0;
+  let mistakes = 0;
+  let startTime = null;
+  let finished = false;
+  let isCountingDown = false;
+  let phaseTimers = [];
+
+  const menuAreaEl = document.getElementById('menuArea');
+  const bigCountdownEl = document.getElementById('bigCountdown');
+  const gameBoxEl = document.getElementById('gameBox');
+  const diffLabelEl = document.getElementById('diffLabel');
+  const progressLabelEl = document.getElementById('progressLabel');
+  const qTextEl = document.getElementById('qText');
+  const subHintEl = document.getElementById('subHint');
+  const answerInputEl = document.getElementById('answerInput');
+  const feedbackMsgEl = document.getElementById('feedbackMsg');
+  const resultBoxEl = document.getElementById('resultBox');
+  const bestDisplayEl = document.getElementById('bestDisplay');
+
+  function updateBestDisplay() {
+    const e = localStorage.getItem('mathSprintBest_easy');
+    const m = localStorage.getItem('mathSprintBest_medium');
+    const h = localStorage.getItem('mathSprintBest_hard');
+    const parts = [];
+    if (e) parts.push(`Easy: ${parseFloat(e).toFixed(2)}s`);
+    if (m) parts.push(`Medium: ${parseFloat(m).toFixed(2)}s`);
+    if (h) parts.push(`Hard: ${parseFloat(h).toFixed(2)}s`);
+    bestDisplayEl.textContent = parts.length ? `Best — ${parts.join(' | ')}` : 'Solve all 20 questions!';
+  }
+
+  function clearPhaseTimers() {
+    phaseTimers.forEach(t => clearTimeout(t));
+    phaseTimers = [];
+  }
+
+  function selectDifficulty(diff) {
+    if (isCountingDown) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    currentDiff = diff;
+    questions = [];
+    for (let i = 0; i < 20; i++) {
+      questions.push(generateQuestion(diff));
+    }
+    qIndex = 0;
+    mistakes = 0;
+    finished = false;
+    startTime = null;
+
+    menuAreaEl.style.display = 'none';
+    resultBoxEl.style.display = 'none';
+    gameBoxEl.style.display = 'none';
+    bigCountdownEl.style.display = 'flex';
+    isCountingDown = true;
+
+    clearPhaseTimers();
+    bigCountdownEl.textContent = '3';
+    beep(440, 120);
+
+    phaseTimers.push(setTimeout(() => {
+      bigCountdownEl.textContent = '2';
+      beep(440, 120);
+    }, 1000));
+
+    phaseTimers.push(setTimeout(() => {
+      bigCountdownEl.textContent = '1';
+      beep(440, 120);
+    }, 2000));
+
+    phaseTimers.push(setTimeout(() => {
+      bigCountdownEl.textContent = 'SOLVE';
+      beep(880, 220);
+      isCountingDown = false;
+      gameBoxEl.style.display = 'block';
+      diffLabelEl.textContent = `MODE: ${currentDiff.toUpperCase()}`;
+      showQuestion();
+      startTime = performance.now();
+      answerInputEl.focus();
+    }, 3000));
+
+    phaseTimers.push(setTimeout(() => {
+      bigCountdownEl.style.display = 'none';
+      bigCountdownEl.textContent = '';
+    }, 4000));
+  }
+
+  function showQuestion() {
+    const q = questions[qIndex];
+    progressLabelEl.textContent = `Question: ${qIndex + 1} / 20`;
+    qTextEl.textContent = q.text;
+    subHintEl.textContent = q.hint;
+    feedbackMsgEl.textContent = '';
+    answerInputEl.value = '';
+    answerInputEl.focus();
+  }
+
+  answerInputEl.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || isCountingDown || finished) return;
+    e.stopPropagation();
+
+    const val = answerInputEl.value.trim();
+    if (!val) return;
+
+    const currentQ = questions[qIndex];
+    if (currentQ.check(val)) {
+      beep(660, 70);
+      qIndex++;
+      if (qIndex >= 20) {
+        finishGame();
+      } else {
+        showQuestion();
+      }
+    } else {
+      mistakes++;
+      beep(240, 110);
+      feedbackMsgEl.className = 'red';
+      feedbackMsgEl.textContent = `Wrong (${val})! Try again.`;
+      answerInputEl.value = '';
+    }
+  });
+
+  function finishGame() {
+    finished = true;
+    const elapsed = (performance.now() - startTime) / 1000;
+    gameBoxEl.style.display = 'none';
+    resultBoxEl.style.display = 'block';
+
+    document.getElementById('resSummary').textContent = `COMPLETED! 20 / 20 Solved (${currentDiff.toUpperCase()})`;
+    document.getElementById('resStats').textContent = `Time: ${elapsed.toFixed(2)} seconds | Mistakes: ${mistakes}`;
+
+    const key = `mathSprintBest_${currentDiff}`;
+    const prevBest = localStorage.getItem(key) ? parseFloat(localStorage.getItem(key)) : null;
+    if (prevBest === null || elapsed < prevBest) {
+      localStorage.setItem(key, elapsed);
+      document.getElementById('resRecord').textContent = 'NEW PERSONAL RECORD SAVED!';
+      updateBestDisplay();
+    } else {
+      document.getElementById('resRecord').textContent = `Personal Best (${currentDiff.toUpperCase()}): ${prevBest.toFixed(2)}s`;
+    }
+
+    playVictoryFanfare();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (finished && e.key === 'Enter') {
+      e.preventDefault();
+      finished = false;
+      resultBoxEl.style.display = 'none';
+      menuAreaEl.style.display = 'block';
+    }
+  });
+
+  document.body.addEventListener('click', () => {
+    if (!isCountingDown && !finished && gameBoxEl.style.display === 'block') {
+      answerInputEl.focus();
+    }
+  });
+
+  updateBestDisplay();
+</script>
+</body>
+</html>
